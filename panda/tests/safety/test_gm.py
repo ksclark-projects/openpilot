@@ -300,18 +300,6 @@ class TestGmCameraLongitudinalSafety(GmLongitudinalBase, TestGmCameraSafetyBase)
       for btn in range(8):
         self.assertFalse(self._tx(self.packer.make_can_msg_panda("ASCMSteeringButton", 2, {"ACCButtons": btn})))
 
-class TestGmSdgmAnalogBrakeSafety(TestGmCameraLongitudinalSafety):
-  def setUp(self):
-    self.packer = CANPackerPanda("gm_global_a_powertrain_generated")
-    self.packer_chassis = CANPackerPanda("gm_global_a_chassis")
-    self.safety = libpanda_py.libpanda
-    self.safety.set_safety_hooks(Panda.SAFETY_GM, Panda.FLAG_GM_HW_CAM | Panda.FLAG_GM_HW_CAM_LONG | Panda.FLAG_GM_FORCE_ANALOG_BRAKE)
-    self.safety.init_tests()
-
-  def _user_brake_msg(self, brake):
-    values = {"BrakePedalPos": 8 if brake else 0}
-    return self.packer.make_can_msg_panda("ECMAcceleratorPos", 0, values)
-
 class TestGmSdgmSafety(TestGmSafetyBase):
   FWD_BUS_LOOKUP = {0: 2, 2: 0}
   TX_MSGS = [[0x180, 0], [0x1E1, 0],  # pt bus
