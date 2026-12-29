@@ -125,6 +125,9 @@ class CarInterface(CarInterfaceBase):
         ret.pcmCruise = False
         ret.openpilotLongitudinalControl = True
         ret.safetyConfigs[0].safetyParam |= Panda.FLAG_GM_HW_CAM_LONG
+        if candidate in SDGM_CAR:
+          ret.safetyConfigs[0].safetyParam |= Panda.FLAG_GM_FORCE_ANALOG_BRAKE
+          ret.flags |= GMFlags.FORCE_ANALOG_BRAKE.value
 
       if candidate in SDGM_CAR and not ret.openpilotLongitudinalControl:
         ret.minEnableSpeed = -1.  # engage speed is decided by pcm

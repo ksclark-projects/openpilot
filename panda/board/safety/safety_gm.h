@@ -104,6 +104,7 @@ const uint16_t GM_PARAM_NO_CAMERA = 32;
 const uint16_t GM_PARAM_NO_ACC = 64;
 const uint16_t GM_PARAM_PEDAL_LONG = 128;  // TODO: this can be inferred
 const uint16_t GM_PARAM_PEDAL_INTERCEPTOR = 256;
+const uint16_t GM_PARAM_FORCE_ANALOG_BRAKE = 512;
 
 enum {
   GM_BTN_UNPRESS = 1,
@@ -128,6 +129,7 @@ bool gm_pedal_long = false;
 bool gm_cc_long = false;
 bool gm_skip_relay_check = false;
 bool gm_force_ascm = false;
+bool gm_force_analog_brake = false;
 
 // FrogPilot variables
 bool gm_main_press_allowed = false;
@@ -179,11 +181,11 @@ static void gm_rx_hook(const CANPacket_t *to_push) {
 
     // Reference for brake pressed signals:
     // https://github.com/commaai/openpilot/blob/master/selfdrive/car/gm/carstate.py
-    if ((addr == 0xBE) && (gm_hw == GM_ASCM)) {
+    if ((addr == 0xBE) && ((gm_hw == GM_ASCM) || gm_force_analog_brake)) {
       brake_pressed = GET_BYTE(to_push, 1) >= 8U;
     }
 
-    if ((addr == 0xC9) && ((gm_hw == GM_CAM) || (gm_hw == GM_SDGM))) {
+    if ((addr == 0xC9) && ((gm_hw == GM_CAM) || (gm_hw == GM_SDGM)) && !gm_force_analog_brake) {
       brake_pressed = GET_BIT(to_push, 40U);
     }
 
@@ -368,6 +370,7 @@ static safety_config gm_init(uint16_t param) {
   gm_skip_relay_check = GET_FLAG(param, GM_PARAM_NO_CAMERA);
   gm_has_acc = !GET_FLAG(param, GM_PARAM_NO_ACC);
   enable_gas_interceptor = GET_FLAG(param, GM_PARAM_PEDAL_INTERCEPTOR);
+  gm_force_analog_brake = GET_FLAG(param, GM_PARAM_FORCE_ANALOG_BRAKE);
 
   safety_config ret = BUILD_SAFETY_CFG(gm_ascm_rx_checks, GM_ASCM_TX_MSGS);
   if (gm_hw == GM_CAM) {
